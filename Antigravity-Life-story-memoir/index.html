@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hồi Ký Cuộc Đời — Life Story Memoir</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="classic">
+  <!-- BANNER CHẾ ĐỘ XEM LINK CHIA SẺ -->
+  <div id="sharedBanner" class="shared-banner hidden">
+    <div class="shared-banner-inner">
+      <div class="shared-banner-text">
+        <span class="shared-badge">Chế độ đọc chia sẻ</span>
+        <span id="sharedBannerMsg">Bạn đang đọc cuốn hồi ký được chia sẻ.</span>
+      </div>
+      <div class="shared-banner-actions">
+        <button id="btnPrintShared" class="btn ghost small" type="button">In / Lưu PDF</button>
+        <button id="btnCloneShared" class="btn ghost small" type="button">Lưu bản sao</button>
+        <button id="btnCreateOwn" class="btn primary small" type="button">Tạo hồi ký của tôi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- THANH ĐIỀU HƯỚNG CHÍNH -->
+  <header id="mainHeader" class="topbar">
+    <button id="btnEditBookInfo" class="brand" type="button" title="Chỉnh sửa tên sách, tác giả & bìa sách">
+      <span class="brand-icon" aria-hidden="true">📖</span>
+      <div class="brand-text">
+        <h1 id="bookTitleDisplay">Những Mảnh Ký Ức</h1>
+        <p id="bookSubtitleDisplay" class="subtitle">Hồi ký &amp; Lưu giữ câu chuyện cuộc đời</p>
+      </div>
+      <span class="brand-edit-hint" aria-hidden="true">✎</span>
+    </button>
+
+    <nav class="mode-switch" aria-label="Chế độ xem">
+      <button id="btnTimelineMode" class="tab-btn active" type="button">
+        <span>Dòng thời gian</span>
+      </button>
+      <button id="btnPromptsMode" class="tab-btn" type="button">
+        <span>Gợi ý ký ức</span>
+      </button>
+      <button id="btnBookMode" class="tab-btn" type="button">
+        <span>Cuốn sách cuộc đời</span>
+      </button>
+    </nav>
+
+    <div class="actions">
+      <button id="btnBulkImport" class="btn ghost" type="button" title="Viết hoặc dán cả câu chuyện cuộc đời 1 lèo, app tự tách thành từng chương">
+        ⚡ Nhập 1 lèo
+      </button>
+      <button id="btnAddMemory" class="btn primary" type="button">+ Thêm ký ức</button>
+      <button id="btnOpenShare" class="btn ghost" type="button" title="Chia sẻ link, tải sách HTML, in PDF hoặc sao lưu">
+        Chia sẻ &amp; Lưu
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== 1. CHẾ ĐỘ DÒNG THỜI GIAN ==================== -->
+    <section id="timelineView" class="view">
+      <!-- Thẻ gợi ý nhanh mỗi ngày -->
+      <div class="daily-prompt-card" id="dailyPromptCard">
+        <div class="daily-prompt-left">
+          <span class="eyebrow">✦ Câu hỏi khơi gợi ký ức</span>
+          <p id="dailyPromptText" class="daily-prompt-text"></p>
+          <span id="dailyPromptStage" class="daily-prompt-meta"></span>
+        </div>
+        <div class="daily-prompt-actions">
+          <button id="btnShufflePrompt" class="btn ghost small" type="button">Đổi câu hỏi</button>
+          <button id="btnAnswerDailyPrompt" class="btn primary small" type="button">Trả lời ngay</button>
+        </div>
+      </div>
+
+      <!-- Thanh thống kê nhanh -->
+      <div class="stats-bar" id="statsBar"></div>
+
+      <!-- Bộ lọc & Tìm kiếm -->
+      <div class="toolbar">
+        <div class="stage-filters" id="stageFilters">
+          <button class="chip active" data-stage="all" type="button">Tất cả</button>
+          <button class="chip" data-stage="Tuổi thơ" type="button">Tuổi thơ</button>
+          <button class="chip" data-stage="Tuổi học trò" type="button">Tuổi học trò</button>
+          <button class="chip" data-stage="Tuổi trẻ" type="button">Tuổi trẻ</button>
+          <button class="chip" data-stage="Bước ngoặt" type="button">Bước ngoặt</button>
+          <button class="chip" data-stage="Hiện tại" type="button">Hiện tại</button>
+        </div>
+
+        <div class="toolbar-right">
+          <button id="btnToggleSort" class="btn ghost small" type="button" title="Đảo thứ tự thời gian">
+            ⇅ Cũ → Mới
+          </button>
+          <input id="searchInput" class="search-input" type="search" placeholder="Tìm kiếm ký ức, năm, cảm xúc..." />
+        </div>
+      </div>
+
+      <div id="memoryList" class="timeline-list"></div>
+
+      <div id="emptyState" class="empty-state hidden">
+        <div class="empty-icon">🪶</div>
+        <h3>Chưa có mảnh ký ức nào ở đây</h3>
+        <p>Hãy ghi lại một khoảnh khắc đáng nhớ hoặc chọn một câu hỏi gợi ý để bắt đầu.</p>
+        <div class="empty-actions">
+          <button id="btnEmptyAdd" class="btn primary" type="button">Viết ký ức đầu tiên</button>
+          <button id="btnEmptyPrompts" class="btn ghost" type="button">Xem câu hỏi gợi ý</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. CHẾ ĐỘ GỢI Ý KÝ ỨCT ==================== -->
+    <section id="promptsView" class="view hidden">
+      <div class="section-intro">
+        <div>
+          <span class="eyebrow">✦ Không biết bắt đầu từ đâu?</span>
+          <h2>Trả lời câu hỏi gợi ý</h2>
+          <p>Chọn bất kỳ câu hỏi nào chạm đến cảm xúc của bạn. App sẽ tự động sắp xếp các câu trả lời theo đúng năm tháng vào cuốn sách cuộc đời.</p>
+        </div>
+        <div class="prompt-progress-box">
+          <div class="prompt-progress-label">
+            <span>Tiến độ khám phá</span>
+            <strong id="promptProgressText">0 / 0</strong>
+          </div>
+          <div class="progress-track">
+            <div id="promptProgressBar" class="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-filters prompt-stage-filters" id="promptStageFilters">
+        <button class="chip active" data-stage="all" type="button">Tất cả chủ đề</button>
+        <button class="chip" data-stage="Tuổi thơ" type="button">Tuổi thơ</button>
+        <button class="chip" data-stage="Tuổi học trò" type="button">Tuổi học trò</button>
+        <button class="chip" data-stage="Tuổi trẻ" type="button">Tuổi trẻ</button>
+        <button class="chip" data-stage="Bước ngoặt" type="button">Bước ngoặt</button>
+        <button class="chip" data-stage="Hiện tại" type="button">Hiện tại</button>
+      </div>
+
+      <div id="promptsGrid" class="prompts-grid"></div>
+    </section>
+
+    <!-- ==================== 3. CHẾ ĐỘ CUỐN SÁCH CUỘC ĐỜI ==================== -->
+    <section id="bookView" class="view hidden">
+      <div class="book-layout">
+        <aside class="book-toc">
+          <div class="toc-header">
+            <h2>Mục lục</h2>
+            <button id="btnBookSettings" class="btn ghost small" type="button" title="Tùy chỉnh bìa & thông tin sách">
+              Bìa sách
+            </button>
+          </div>
+          <ol id="tocList"></ol>
+        </aside>
+
+        <article class="book-stage">
+          <div class="book-controls">
+            <div class="book-controls-left">
+              <span id="pageIndicator" class="page-indicator">Trang bìa</span>
+            </div>
+            <div class="book-controls-right">
+              <div class="theme-dots" aria-label="Màu giấy sách">
+                <button class="theme-dot active" data-theme="classic" title="Giấy cổ điển" type="button"></button>
+                <button class="theme-dot" data-theme="sage" title="Xanh rêu hoài niệm" type="button"></button>
+                <button class="theme-dot" data-theme="rose" title="Hồng phấn ký ức" type="button"></button>
+                <button class="theme-dot" data-theme="midnight" title="Đêm trầm lắng" type="button"></button>
+              </div>
+              <div class="font-controls">
+                <button id="btnFontDec" class="btn ghost small" type="button" title="Thu nhỏ chữ">A-</button>
+                <button id="btnFontInc" class="btn ghost small" type="button" title="Phóng to chữ">A+</button>
+              </div>
+              <button id="btnPrintBook" class="btn ghost small" type="button" title="In hoặc Lưu thành PDF">In / PDF</button>
+            </div>
+          </div>
+
+          <div class="book-reading-progress">
+            <div id="bookProgressFill" class="book-reading-progress-fill"></div>
+          </div>
+
+          <div id="bookContent" class="book-content"></div>
+
+          <div class="book-nav">
+            <button id="btnPrevPage" class="btn ghost" type="button">← Trang trước</button>
+            <span class="keyboard-hint">Dùng phím ← / → để lật trang</span>
+            <button id="btnNextPage" class="btn ghost" type="button">Trang sau →</button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- KHU VỰC IN SÁCH (CHỈ HIỆN KHI IN / LƯU PDF) -->
+  <div id="printBookArea" class="print-only"></div>
+
+  <!-- ==================== MODAL THÊM / SỬA KÝ ỨCT ==================== -->
+  <div id="memoryModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card modal-large">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalTitle">Thêm mảnh ký ức mới</h2>
+          <p class="modal-subtitle">Mọi ký ức sẽ được tự động sắp xếp theo năm tháng vào cuốn sách của bạn.</p>
+        </div>
+        <button id="btnCloseModal" class="icon-btn" type="button" aria-label="Đóng">✕</button>
+      </div>
+
+      <div id="modalPromptBanner" class="modal-prompt-banner hidden">
+        <span class="eyebrow">Câu hỏi gợi ý đang trả lời</span>
+        <p id="modalPromptText"></p>
+      </div>
+
+      <form id="memoryForm">
+        <input type="hidden" id="memoryId" />
+        <input type="hidden" id="memoryPromptId" />
+
+        <div class="field">
+          <label for="memoryTitle">Tiêu đề chương / mảnh ký ức *</label>
+          <input id="memoryTitle" type="text" required placeholder="VD: Buổi chiều mưa năm lớp 9" />
+        </div>
+
+        <div class="form-row three-col">
+          <div class="field">
+            <label for="memoryYear">Năm *</label>
+            <input id="memoryYear" type="number" min="1900" max="2100" required placeholder="VD: 2012" />
+          </div>
+          <div class="field">
+            <label for="memoryMonth">Tháng (tùy chọn)</label>
+            <select id="memoryMonth">
+              <option value="">Không rõ tháng</option>
+              <option value="1">Tháng 1</option>
+              <option value="2">Tháng 2</option>
+              <option value="3">Tháng 3</option>
+              <option value="4">Tháng 4</option>
+              <option value="5">Tháng 5</option>
+              <option value="6">Tháng 6</option>
+              <option value="7">Tháng 7</option>
+              <option value="8">Tháng 8</option>
+              <option value="9">Tháng 9</option>
+              <option value="10">Tháng 10</option>
+              <option value="11">Tháng 11</option>
+              <option value="12">Tháng 12</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="memoryStage">Giai đoạn *</label>
+            <select id="memoryStage" required>
+              <option value="Tuổi thơ">Tuổi thơ</option>
+              <option value="Tuổi học trò">Tuổi học trò</option>
+              <option value="Tuổi trẻ">Tuổi trẻ</option>
+              <option value="Bước ngoặt">Bước ngoặt</option>
+              <option value="Hiện tại">Hiện tại</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row two-col">
+          <div class="field">
+            <label for="memoryTimeNote">Ghi chú thời điểm (tùy chọn)</label>
+            <input id="memoryTimeNote" type="text" placeholder="VD: Mùa hè, Đêm giao thừa, Năm 18 tuổi..." />
+          </div>
+          <div class="field">
+            <label for="memoryMood">Cảm xúc chủ đạo (tùy chọn)</label>
+            <select id="memoryMood">
+              <option value="">— Chọn cảm xúc —</option>
+              <option value="Ấm áp">☀️ Ấm áp</option>
+              <option value="Hoài niệm">🍂 Hoài niệm</option>
+              <option value="Hạnh phúc">✨ Hạnh phúc</option>
+              <option value="Biết ơn">💛 Biết ơn</option>
+              <option value="Trưởng thành">🌱 Trưởng thành</option>
+              <option value="Bâng khuâng">🌧️ Bâng khuâng</option>
+              <option value="Tự hào">🏔️ Tự hào</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="memoryQuote">Câu trích dẫn / Điều đọng lại (tùy chọn)</label>
+          <input id="memoryQuote" type="text" placeholder="Một câu nói, suy nghĩ hoặc bài học đáng nhớ..." />
+        </div>
+
+        <div class="field ai-box">
+          <label for="memoryKeywords">✨ Chỉ cần ghi từ khóa hoặc ý chính — app viết giúp thành đoạn văn</label>
+          <textarea id="memoryKeywords" rows="2" placeholder="VD: nhà lá, mẹ nấu cháo, mưa tháng 6, ba chở đi học bằng xe đạp cũ"></textarea>
+          <div class="ai-row">
+            <select id="memoryTone" aria-label="Giọng văn">
+              <option value="ấm áp, tình cảm">Giọng ấm áp</option>
+              <option value="hoài niệm, man mác">Giọng hoài niệm</option>
+              <option value="hài hước, dí dỏm nhẹ nhàng">Giọng hài hước</option>
+              <option value="trang trọng, sâu lắng">Giọng trang trọng</option>
+            </select>
+            <button id="btnAiWrite" class="btn primary small" type="button">✨ Viết giúp tôi</button>
+            <button id="btnAiSettings" class="link-btn" type="button">Cài đặt AI (Gemini)</button>
+          </div>
+          <span id="aiStatus" class="field-hint">Kết quả sẽ điền vào ô nội dung bên dưới để bạn tự chỉnh sửa thêm.</span>
+        </div>
+
+        <div class="field">
+          <label for="memoryBody">Nội dung câu chuyện *</label>
+          <textarea id="memoryBody" rows="7" required placeholder="Hãy kể lại như đang trò chuyện với người thân — đừng ngại chi tiết nhỏ, chính chúng làm ký ức sống động..."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="memoryPhotoInput">Ảnh kỷ niệm đính kèm (tùy chọn)</label>
+          <div class="photo-upload-row">
+            <label class="btn ghost small" for="memoryPhotoInput">Chọn ảnh từ máy</label>
+            <input id="memoryPhotoInput" type="file" accept="image/*" hidden />
+            <button id="btnRemovePhoto" class="btn danger small hidden" type="button">Xóa ảnh</button>
+            <span class="field-hint">Ảnh sẽ được tự động tối ưu dung lượng nhẹ để lưu trữ.</span>
+          </div>
+          <div id="photoPreviewWrap" class="photo-preview-wrap hidden">
+            <img id="photoPreviewImg" alt="Xem trước ảnh kỷ niệm" />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btnCancelModal" class="btn ghost" type="button">Hủy</button>
+          <button class="btn primary" type="submit">Lưu vào cuốn sách</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL THÔNG TIN & BÌA SÁCH ==================== -->
+  <div id="bookInfoModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="bookInfoTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="bookInfoTitle">Thông tin &amp; Bìa cuốn sách</h2>
+        <button id="btnCloseBookInfo" class="icon-btn" type="button" aria-label="Đóng">✕</button>
+      </div>
+
+      <form id="bookInfoForm">
+        <div class="field">
+          <label for="metaTitle">Tên cuốn hồi ký *</label>
+          <input id="metaTitle" type="text" required placeholder="VD: Những Mảnh Ký Ức" />
+        </div>
+        <div class="field">
+          <label for="metaAuthor">Tên tác giả</label>
+          <input id="metaAuthor" type="text" placeholder="VD: Nguyễn Minh Anh" />
+        </div>
+        <div class="form-row two-col">
+          <div class="field">
+            <label for="metaBirthDate">Ngày tháng năm sinh</label>
+            <input id="metaBirthDate" type="text" placeholder="VD: 15/08/1990" />
+          </div>
+          <div class="field">
+            <label for="metaBirthPlace">Nơi sinh</label>
+            <input id="metaBirthPlace" type="text" placeholder="VD: Hà Nam" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="metaSubtitle">Phụ đề ngắn</label>
+          <input id="metaSubtitle" type="text" placeholder="VD: Hành trình đi qua những năm tháng đáng nhớ" />
+        </div>
+        <div class="field">
+          <label for="metaDedication">Lời đề tặng (hiện ở trang bìa sách)</label>
+          <textarea id="metaDedication" rows="3" placeholder="VD: Gửi gia đình và những người bạn đã cùng tôi đi qua thanh xuân..."></textarea>
+        </div>
+        <div class="field">
+          <label for="metaTheme">Phong cách bìa &amp; giấy sách</label>
+          <select id="metaTheme">
+            <option value="classic">Giấy Cũ Cổ Điển (Kem ấm &amp; Nâu gỗ)</option>
+            <option value="sage">Xanh Rêu Hoài Niệm (Nhẹ nhàng &amp; Tĩnh lặng)</option>
+            <option value="rose">Hồng Phấn Ký Ức (Dịu dàng &amp; Lãng mạn)</option>
+            <option value="midnight">Đêm Trầm Lắng (Nền tối &amp; Vàng đồng)</option>
+          </select>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btnCancelBookInfo" class="btn ghost" type="button">Hủy</button>
+          <button class="btn primary" type="submit">Lưu thay đổi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CHIA SẺ & LƯU TRỮ ==================== -->
+  <div id="shareModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="modal-card modal-large">
+      <div class="modal-header">
+        <div>
+          <h2 id="shareModalTitle">Chia sẻ &amp; Lưu giữ cuốn sách</h2>
+          <p class="modal-subtitle">Gửi cho gia đình, bạn bè đọc hoặc lưu bản sao an toàn.</p>
+        </div>
+        <button id="btnCloseShare" class="icon-btn" type="button" aria-label="Đóng">✕</button>
+      </div>
+
+      <div class="share-sections">
+        <!-- 1. Gửi link đọc trực tuyến -->
+        <div class="share-box">
+          <div class="share-box-head">
+            <h3>🔗 Gửi link cho gia đình / bạn bè đọc</h3>
+            <span class="badge">Không cần tài khoản</span>
+          </div>
+          <p class="share-desc">
+            Dữ liệu cuốn hồi ký được nén gọn ngay trong đường dẫn. Khi người thân mở link, họ sẽ thấy cuốn sách ở chế độ đọc đẹp mắt.
+          </p>
+          <label class="checkbox-row">
+            <input id="chkIncludePhotos" type="checkbox" />
+            <span>Bao gồm ảnh đính kèm trong link (link sẽ dài hơn nếu có nhiều ảnh)</span>
+          </label>
+          <div class="share-link-row">
+            <input id="shareLinkInput" type="text" readonly />
+            <button id="btnCopyShareLink" class="btn primary" type="button">Sao chép link</button>
+          </div>
+          <div class="share-link-meta">
+            <span id="shareLinkHint" class="field-hint"></span>
+            <button id="btnPreviewShareLink" class="link-btn" type="button">Mở xem thử chế độ người đọc ↗</button>
+          </div>
+        </div>
+
+        <!-- 2. Xuất cuốn sách & Sao lưu -->
+        <div class="share-grid">
+          <div class="share-box">
+            <h3>📘 Tải sách đọc độc lập (.HTML)</h3>
+            <p class="share-desc">Tạo 1 file sách duy nhất (có đủ ảnh, bìa, mục lục). Gửi thẳng qua Zalo, Messenger, Email — mở xem ngay không cần mạng.</p>
+            <button id="btnDownloadHtmlBook" class="btn primary small" type="button">Tải cuốn sách (.HTML)</button>
+          </div>
+
+          <div class="share-box">
+            <h3>🖨️ In sách / Lưu thành PDF</h3>
+            <p class="share-desc">Định dạng sẵn trang bìa và từng chương nối tiếp nhau đẹp mắt để in đóng cuốn hoặc lưu file PDF.</p>
+            <button id="btnPrintFromShare" class="btn ghost small" type="button">In / Lưu PDF</button>
+          </div>
+
+          <div class="share-box">
+            <h3>💾 Sao lưu dữ liệu (JSON)</h3>
+            <p class="share-desc">Lưu toàn bộ dữ liệu về máy tính hoặc khôi phục lại từ bản sao lưu trước đó.</p>
+            <div class="backup-actions">
+              <button id="btnExport" class="btn ghost small" type="button">Xuất file JSON</button>
+              <label class="btn ghost small">
+                Nhập JSON
+                <input id="inputImport" type="file" accept="application/json" hidden />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL NHẬP 1 LÈO CẢ CÂU CHUYỆN ==================== -->
+  <div id="bulkModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="bulkModalTitle">
+    <div class="modal-card modal-large">
+      <div class="modal-header">
+        <div>
+          <h2 id="bulkModalTitle">⚡ Nhập 1 lèo cả câu chuyện cuộc đời</h2>
+          <p class="modal-subtitle">Gõ hoặc dán liền mạch các mốc năm tháng (mỗi mốc xuống dòng hoặc cách đoạn). App sẽ tự tách thành từng chương theo năm tháng.</p>
+        </div>
+        <button id="btnCloseBulk" class="icon-btn" type="button" aria-label="Đóng">✕</button>
+      </div>
+
+      <div class="field">
+        <label for="bulkStoryInput">Kể toàn bộ câu chuyện của bạn ở đây *</label>
+        <textarea id="bulkStoryInput" rows="10" placeholder="Ví dụ:
+1992: Tôi sinh ra ở Hà Nam trong một gia đình thuần nông.
+1992-1996: Ở nhà ngoại, học mẫu giáo, 5 tuổi đã đi học dự thính.
+1998: Vào lớp 1 trường làng, ngày nào cũng đi bộ cùng đám bạn.
+2010: Đậu đại học ở Hà Nội, lần đầu xa nhà.
+2014: Ra trường đi làm công ty đầu tiên, tháng lương đầu mua quà cho mẹ.
+2016: Gặp người yêu rồi 2018 kết hôn, 2019 đón con đầu lòng.
+2021: Gặp được quý nhân dẫn dắt làm ăn, từ đó kinh tế khấm khá, kiếm được nhiều tiền.
+2026: Hiện tại gia đình bình yên, muốn viết lại để sau này con cháu đọc."></textarea>
+      </div>
+
+      <div class="ai-row" style="margin-bottom: 12px;">
+        <label class="checkbox-row" style="margin: 0;">
+          <input id="chkBulkUseAi" type="checkbox" />
+          <span>Dùng AI (Gemini) biên tập lại cho hay hơn (cần khóa AI)</span>
+        </label>
+        <button id="btnParseBulk" class="btn primary small" type="button">⚡ Tự tách thành các chương</button>
+      </div>
+      <div id="bulkStatus" class="field-hint" style="margin-bottom: 12px;"></div>
+
+      <div id="bulkPreviewWrap" class="hidden">
+        <div class="share-box-head" style="margin-bottom: 8px;">
+          <strong id="bulkPreviewCount">Đã tách được 0 chương</strong>
+          <span class="field-hint">Kiểm tra nhanh rồi bấm Lưu tất cả</span>
+        </div>
+        <div id="bulkPreviewList" class="bulk-preview-list"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btnCancelBulk" class="btn ghost" type="button">Hủy</button>
+        <button id="btnSaveBulk" class="btn primary hidden" type="button">Lưu tất cả vào cuốn sách</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- THÔNG BÁO TOAST -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
